@@ -7,19 +7,17 @@
 
 ## **🌟 Key Features:**
 
-🔧 **Configurable Hit Item**: Define which item group, single item, or external NBT tag triggers the action (e.g., all Iron Swords, marked Blaze Rods, or even plugins like DeluxeHub items via key=value)
+**Configurable Hit Item**: Define which item group, single item, or external NBT tag triggers the action (e.g., all Iron Swords, marked Blaze Rods, or even plugins like DeluxeHub items via key=value)
 
-🎯 **Dynamic Command Execution**: Set any server command to run upon a successful hit. You can choose whether the command is executed by the attacking player or the console. Use the **`%hitted_player%`** placeholder to automatically insert the name of the player you hit (e.g., `/duel %hitted_player%`)
+**Dynamic Command Execution**: Set any server command to run upon a successful hit. You can choose whether the command is executed by the attacking player or the console. Use the **`%hitted_player%`** placeholder to automatically insert the name of the player you hit (e.g., `/duel %hitted_player%`)
 
-✨ **Visual Hit Particles**: Configure particle effects to appear at the location of the hitted player, adding a visually dynamic element to your commands
+**Visual Hit Particles**: Configure particle effects to appear at the location of the hitted player, adding a visually dynamic element to your commands
 
-💬 **Customizable Messages**: Tailor nearly all plugin messages to match your server's style. You can use both modern MiniMessage tags and legacy color codes at the same time!
+**Customizable Messages**: Tailor nearly all plugin messages to match your server's style. You can use both modern MiniMessage tags and legacy color codes at the same time!
 
-🔎 **Enhanced Logging**: An optional, enhanced logging system can be enabled to provide detailed debug information for troubleshooting
+**Enhanced Logging**: An optional, enhanced logging system can be enabled to provide detailed debug information for troubleshooting
 
-🔔 **Update Notifications**: An automatic update checker can be configured to notify you in the console or directly in-game (or both) when a new version is available. It can be easily toggled on/off in the configuration
-
-**So what are you waiting for? Get Custom Hit Command now and bring a new layer of excitement to your server!**
+**Update Notifications**: An automatic update checker can be configured to notify you in the console or directly in-game (or both) when a new version is available. It can be easily toggled on/off in the configuration
 
 ## **📥 Downloads:**
 Modrinth: https://modrinth.com/plugin/chc
