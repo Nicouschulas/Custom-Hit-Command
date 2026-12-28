@@ -1,9 +1,12 @@
 package de.nicouschulas.customhitcommand;
 
+import java.io.File;
 import java.io.InputStream;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Scanner;
@@ -20,6 +23,12 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bstats.bukkit.Metrics;
+import dev.dejvokep.boostedyaml.YamlDocument;
+import dev.dejvokep.boostedyaml.dvs.versioning.BasicVersioning;
+import dev.dejvokep.boostedyaml.settings.dumper.DumperSettings;
+import dev.dejvokep.boostedyaml.settings.general.GeneralSettings;
+import dev.dejvokep.boostedyaml.settings.loader.LoaderSettings;
+import dev.dejvokep.boostedyaml.settings.updater.UpdaterSettings;
 import org.jspecify.annotations.NullMarked;
 
 import org.bukkit.Bukkit;
@@ -38,6 +47,8 @@ import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 public final class CustomHitCommand extends JavaPlugin implements Listener {
+
+    private YamlDocument config;
 
     private Component chatPrefix;
     private final MiniMessage miniMessage = MiniMessage.miniMessage();
@@ -70,8 +81,28 @@ public final class CustomHitCommand extends JavaPlugin implements Listener {
     public void onEnable() {
         getLogger().info("CustomHitCommand is starting...");
 
-        saveDefaultConfig();
-        reloadConfig();
+        try {
+            this.config = YamlDocument.create(
+                    new File(getDataFolder(), "config.yml"),
+                    Objects.requireNonNull(getResource("config.yml"), "Default config.yml not found in JAR"),
+                    GeneralSettings.DEFAULT,
+                    LoaderSettings.builder()
+                            .setAutoUpdate(true)
+                            .build(),
+                    DumperSettings.DEFAULT,
+                    UpdaterSettings.builder()
+                            .setVersioning(new BasicVersioning("config-version"))
+                            .setOptionSorting(UpdaterSettings.OptionSorting.SORT_BY_DEFAULTS)
+                            .setKeepAll(false)
+                            .build()
+            );
+        } catch (IOException e) {
+            getLogger().log(Level.SEVERE, "Could not load or update config.yml!", e);
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
+        loadConfigValues();
 
         CUSTOM_ITEM_KEY = new NamespacedKey(this, "custom-hit-item");
 
@@ -146,13 +177,13 @@ public final class CustomHitCommand extends JavaPlugin implements Listener {
     }
 
     public void loadPrefix() {
-        String rawPrefix = getConfig().getString("prefix", "<gray>[<red>CHC<gray>] ");
+        String rawPrefix = config.getString("prefix", "<gray>[<red>CHC<gray>] ");
         this.chatPrefix = parse(rawPrefix);
     }
 
     public void loadParticleSettings() {
-        this.particlesEnabled = getConfig().getBoolean("particles.enabled", false);
-        String particleTypeName = getConfig().getString("particles.type", "VILLAGER_HAPPY");
+        this.particlesEnabled = config.getBoolean("particles.enabled", false);
+        String particleTypeName = config.getString("particles.type", "VILLAGER_HAPPY");
         try {
             if (particleTypeName.equalsIgnoreCase("VILLAGER_HAPPY")) {
                 this.particleType = Particle.HAPPY_VILLAGER;
@@ -163,28 +194,39 @@ public final class CustomHitCommand extends JavaPlugin implements Listener {
             getLogger().warning("Invalid particle type in config.yml: " + particleTypeName);
             this.particleType = Particle.HAPPY_VILLAGER;
         }
-        this.particleCount = Math.clamp(getConfig().getInt("particles.count", 10), 1, 100);
-        this.particleOffsetX = Math.clamp(getConfig().getDouble("particles.offset-x", 0.5), 0.0, 5.0);
-        this.particleOffsetY = Math.clamp(getConfig().getDouble("particles.offset-y", 0.5), 0.0, 5.0);
-        this.particleOffsetZ = Math.clamp(getConfig().getDouble("particles.offset-z", 0.5), 0.0, 5.0);
+        this.particleCount = Math.clamp(config.getInt("particles.count", 10), 1, 100);
+        this.particleOffsetX = Math.clamp(config.getDouble("particles.offset-x", 0.5), 0.0, 5.0);
+        this.particleOffsetY = Math.clamp(config.getDouble("particles.offset-y", 0.5), 0.0, 5.0);
+        this.particleOffsetZ = Math.clamp(config.getDouble("particles.offset-z", 0.5), 0.0, 5.0);
     }
 
     public void loadSecuritySettings() {
-        long cooldownMs = getConfig().getLong("security.cooldown-milliseconds", 3000);
+        long cooldownMs = config.getLong("security.cooldown-milliseconds", 3000L);
         SecurityUtils.setCooldownTime(cooldownMs);
-        this.enhancedSecurityLogging = getConfig().getBoolean("security.enhanced-logging", false);
+        this.enhancedSecurityLogging = config.getBoolean("security.enhanced-logging", false);
         this.getLogger().setLevel(this.enhancedSecurityLogging ? Level.FINE : Level.INFO);
     }
 
     @Override
     public void reloadConfig() {
-        super.reloadConfig();
+        if (this.config == null) {
+            return;
+        }
+        try {
+            this.config.reload();
+            loadConfigValues();
+        } catch (IOException e) {
+            getLogger().log(Level.SEVERE, "Could not reload config.yml!", e);
+        }
+    }
 
-        this.checkMaterialGroup = getConfig().getBoolean("check-material-group", true);
-        this.ignoreCancelledHits = getConfig().getBoolean("ignore-cancelled-hits", true);
-        this.commandToExecute = getConfig().getString("command-to-execute", "duel %hitted_player%");
-        this.commandExecutor = getConfig().getString("command-executor", "player");
-        List<String> rawTags = getConfig().getStringList("external-nbt-tags");
+    private void loadConfigValues() {
+        this.checkMaterialGroup = config.getBoolean("check-material-group", true);
+        this.ignoreCancelledHits = config.getBoolean("ignore-cancelled-hits", true);
+        this.commandToExecute = config.getString("command-to-execute", "duel %hitted_player%");
+        this.commandExecutor = config.getString("command-executor", "player");
+
+        List<String> rawTags = config.getStringList("external-nbt-tags", Collections.emptyList());
         this.parsedExternalTags = rawTags.stream()
                 .map(entry -> {
                     String[] parts = entry.split("=");
@@ -195,7 +237,7 @@ public final class CustomHitCommand extends JavaPlugin implements Listener {
                 .filter(Objects::nonNull)
                 .toList();
 
-        String matName = getConfig().getString("hit-item", "IRON_SWORD");
+        String matName = config.getString("hit-item", "IRON_SWORD");
         try {
             this.hitItemMaterial = Material.valueOf(matName.toUpperCase());
         } catch (IllegalArgumentException e) {
@@ -250,7 +292,7 @@ public final class CustomHitCommand extends JavaPlugin implements Listener {
     }
 
     public Component getFormattedMessage(String messageKey) {
-        String message = getConfig().getString("messages." + messageKey, "Message not found: " + messageKey);
+        String message = config.getString("messages." + messageKey, "Message not found: " + messageKey);
         return chatPrefix.append(parse(message));
     }
 
@@ -264,11 +306,11 @@ public final class CustomHitCommand extends JavaPlugin implements Listener {
     }
 
     private void checkForUpdates() {
-        if (!getConfig().getBoolean("update-checker.enabled", true)) {
+        if (!config.getBoolean("update-checker.enabled", true)) {
             return;
         }
 
-        final String notifyMethod = getConfig().getString("update-checker.notify-method", "both");
+        final String notifyMethod = config.getString("update-checker.notify-method", "both");
         final String currentVersion = getPluginMeta().getVersion();
 
         Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
@@ -308,11 +350,11 @@ public final class CustomHitCommand extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        if (!getConfig().getBoolean("update-checker.enabled", true)) {
+        if (!config.getBoolean("update-checker.enabled", true)) {
             return;
         }
 
-        String notifyMethod = getConfig().getString("update-checker.notify-method", "both");
+        String notifyMethod = config.getString("update-checker.notify-method", "both");
 
         if (this.latestVersion != null) {
             Player player = event.getPlayer();
