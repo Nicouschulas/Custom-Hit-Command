@@ -133,3 +133,10 @@ messages:
   command-executed-log: "&a%attacker% hit %hitted_player% with an %item%. Command executed: %command%"
   ###################################################################################################
   command-execution-failed: "&cAn error occurred while trying to execute the command!"
+
+
+# --- config version ---
+
+# Do NOT change this value manually!
+# Used for automatic migrations.
+config-version: 1
