@@ -17,7 +17,7 @@
 
 **Enhanced Logging**: An optional, enhanced logging system can be enabled to provide detailed debug information for troubleshooting
 
-**Update Notifications**: An automatic update checker can be configured to notify you in the console or directly in-game (or both) when a new version is available. It can be easily toggled on/off in the configuration
+**Easy Updates**: An automatic update checker can be configured to notify you in the console or directly in-game (or both) when a new version is available. It can be easily toggled on/off in the configuration. Furthermore, your config will update automatically with each new version without changing your settings!
 
 ## **📥 Downloads:**
 Modrinth: https://modrinth.com/plugin/chc
@@ -39,7 +39,6 @@ Spigot: https://www.spigotmc.org/resources/chc-custom-hit-command.127038/
 
 
 ## **📆 Planned features:**
-- config updater
 - multiple commands
 - command delay
 - multiple hit item groups
